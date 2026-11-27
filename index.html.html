@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jornada do Físico Médico</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&display=swap">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#2a2a2a;--mut:#6b6b6b;--line:#dde2ea;--acc:#5b4a9e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17181c;--card:#23252b;--tx:#ececec;--mut:#a0a0a8;--line:#363944;--acc:#9d8cf0}}
+:root[data-theme="dark"]{--bg:#17181c;--card:#23252b;--tx:#ececec;--mut:#a0a0a8;--line:#363944;--acc:#9d8cf0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px}
+.wrap{width:100%;max-width:640px}
+h1{font-size:1.35rem;margin:4px 0;text-align:center}
+p.sub{color:var(--mut);margin:0 0 10px;text-align:center;font-size:.9rem}
+.logo{display:block;margin:0 auto 6px;max-height:80px;max-width:100%;object-fit:contain}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+#board{position:relative;width:100%;aspect-ratio:610/429;background-color:#7fc6d8;border-radius:12px;container-type:inline-size;overflow:hidden}
+.house{position:absolute;width:7.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#4a4560;font-size:clamp(9px,2.5cqw,16px);border:2px solid rgba(80,100,150,.5);box-sizing:border-box}
+.house.start{width:12.5%;background:#fff;border:0;font-family:"Amatic SC","Patrick Hand",cursive;font-size:clamp(14px,5.2cqw,34px);color:#5b4a78}
+.house.im{background-size:cover;background-position:center 20%;border-width:3px}
+.house .nb{position:absolute;top:100%;margin-top:2px;left:50%;transform:translateX(-50%);background:rgba(40,30,70,.88);color:#fff;border-radius:99px;padding:0 .5em;font-size:.75em;line-height:1.4;white-space:nowrap}
+.nb2{position:absolute;transform:translateX(-50%);z-index:2;background:rgba(40,30,70,.88);color:#fff;font-weight:700;border-radius:99px;padding:0 .5em;font-size:clamp(7px,1.9cqw,12px);line-height:1.4;white-space:nowrap}
+.tok{position:absolute;width:2.6%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-sizing:border-box;transform:translate(-50%,-50%);transition:left .18s,top .18s;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#legend{position:absolute;left:4.1%;top:71%;width:21%;background:#eef1f6;border-radius:10px;padding:1.6cqw;box-sizing:border-box;font-size:clamp(7px,2cqw,13px);color:#4a4560}
+#legend b{display:block;font-weight:500;font-size:1.3em;text-align:center;margin-bottom:.3em}
+#legend i{display:inline-block;width:1.4em;height:1.4em;border-radius:50%;margin-right:.5em;vertical-align:middle}
+.panel{margin-top:12px;background:var(--card);border-radius:12px;padding:14px}
+.c{text-align:center}.rc{margin-bottom:8px}
+button{font:inherit;border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer}
+button.alt{background:var(--line);color:var(--tx)}button.on{outline:2px solid var(--acc)}
+button.sm{padding:4px 12px}
+#die{font-size:2.2rem}#msg{min-height:2.6em;margin:6px 0}.who{font-weight:700}
+#steps{width:90px;font-size:1.1rem;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(20,20,40,.6);display:flex;overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;z-index:50}
+.ov[hidden]{display:none}
+.fw{width:100%;max-width:520px;margin:auto;perspective:1400px}
+.fi{display:grid;transition:transform .8s;transform-style:preserve-3d}
+.fi.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;padding:16px;box-sizing:border-box;background-color:#eef1f6;background-image:var(--pat);background-size:var(--psz,180px);background-position:center;border-top:12px solid var(--dc);color:#3d3558;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.face.bk{transform:rotateY(180deg)}
+.fi:not(.flip) .bk,.fi.flip .ft{pointer-events:none}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.pill{background:var(--dc);border-radius:99px;padding:4px 12px;font-weight:700;font-size:.85rem;color:#3d3558}
+.cvi{width:100%;height:150px;object-fit:cover;object-position:center 20%;border-radius:14px;display:block}
+.cvs{display:flex;align-items:center;justify-content:center;height:110px;border-radius:14px;background:linear-gradient(135deg,var(--dc),#ffffffaa);font-size:3rem;font-weight:700}
+.cap{text-align:center;font-size:.85rem;margin:4px 0 8px;opacity:.8}
+.face h2{font-size:1.15rem;margin:6px 0 10px;line-height:1.3}
+.opt{display:block;width:100%;text-align:left;margin:7px 0;background:#fff;color:#3d3558;border:2px solid #d5d9e6;border-radius:14px}
+.opt.ok{background:#2e9e5b;color:#fff;border-color:#2e9e5b}.opt.no{background:#c0392b;color:#fff;border-color:#c0392b}
+.face p{margin:8px 0;line-height:1.45}
+.bkh{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.bkh .cvi,.bkh .cvs{width:84px;height:84px;font-size:1.8rem;flex:none}
+.bkh b{font-size:1.05rem}
+#ed{display:none}#ed h3{margin:14px 0 6px;font-size:1rem}
+.row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px;min-width:0}
+input.w{flex:1 1 100%}input.m2{flex:1 1 45%}input.sy{width:70px}
+details{border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:6px}
+summary{cursor:pointer;font-weight:600}
+textarea{width:100%;box-sizing:border-box;height:90px;font-size:.8rem}
+.th{height:48px;border-radius:8px;display:none}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<img id="logo" class="logo" alt="" style="display:none">
+<h1 id="ttl"></h1>
+<p class="sub" id="sub"></p>
+<div class="tabs"><button id="tp" class="alt on">Jogar</button><button id="te" class="alt">Editar</button></div>
+
+<div id="game">
+<div id="board"><div id="legend"><b>REGRAS</b>
+<div><i style="background:#ea7068"></i>Difíceis</div><div><i style="background:#ffdd55"></i>Médias</div><div><i style="background:#5cd65c"></i>Fáceis</div></div></div>
+<div class="panel c">
+<div class="rc">Jogadores: <span id="pc"></span></div>
+<div class="rc">Dado: <span id="dm"></span></div>
+<div id="msg"></div>
+<div id="ctl" class="rc"></div>
+<button id="reset" class="alt">Reiniciar</button>
+</div>
+</div>
+
+<div id="ed" class="panel">
+<h3>Título e subtítulo</h3>
+<input class="w" id="et"><br><input class="w" id="es" style="margin-top:4px">
+<h3>Aparência</h3>
+<div class="row"><span style="flex:1 1 100%">Logo no topo</span><input type="file" accept="image/*" id="fl"><button class="alt" id="xl">Remover</button></div>
+<div class="row"><span style="flex:1 1 100%">Imagem de fundo do tabuleiro (substitui o fundo padrão)</span><input type="file" accept="image/*" id="fb"><button class="alt" id="xb">Remover</button></div>
+<div class="row"><span style="flex:1 1 100%">Imagem de fundo das cartas (substitui o padrão de desenhos)</span><input type="file" accept="image/*" id="fc"><button class="alt" id="xc">Remover</button></div>
+<div class="row"><span style="flex:1 1 100%">Se o fundo do tabuleiro for uma imagem sua que já tem as casas desenhadas, marque a posição de cada casa clicando nela (INÍCIO, 01 a 23 e FIM). Assim os peões ficam alinhados.</span><button class="alt" id="ccal">Calibrar casas</button><button class="alt" id="cpd">Posições padrão</button></div>
+<h3>Casas: dificuldade, capa e curiosidade</h3>
+<small>Em cada casa, escolha o nível, o nome e a foto da capa (ou um símbolo/iniciais) e o texto do verso da carta.</small>
+<div id="eh" style="margin-top:8px"></div>
+<h3>Regra ao errar a pergunta</h3>
+<select id="ep"><option value="1">Volta para a casa onde estava</option><option value="0">Fica na casa em que caiu</option></select>
+<h3>Perguntas</h3>
+<small>Cada casa sorteia uma pergunta do nível da sua cor.</small>
+<div id="eqs" style="margin-top:8px">
+<details open><summary id="sf"></summary><div id="gf" style="margin-top:8px"></div><button class="alt qa" data-d="f">+ pergunta fácil</button></details>
+<details open><summary id="sm"></summary><div id="gm" style="margin-top:8px"></div><button class="alt qa" data-d="m">+ pergunta média</button></details>
+<details open><summary id="sd"></summary><div id="gd" style="margin-top:8px"></div><button class="alt qa" data-d="d">+ pergunta difícil</button></details>
+</div>
+
+<h3>Salvar e compartilhar</h3>
+<small>As alterações ficam salvas neste navegador. Para levar para outro computador, exporte o texto e importe lá (as fotos vão junto, então o texto fica longo).</small>
+<textarea id="js"></textarea>
+<div style="margin-top:6px"><button class="alt" id="bx">Exportar</button> <button class="alt" id="bi">Importar</button> <button class="alt" id="bd">Restaurar padrão</button></div>
+<div class="c" style="margin-top:14px"><button id="ok">Aplicar e jogar</button></div>
+</div>
+</div>
+<div id="cal" class="ov" hidden><div style="margin:auto;width:100%;max-width:900px;color:#fff;text-align:center"><div id="cmsg" style="margin-bottom:8px;font-weight:700"></div><div id="cb" style="position:relative;width:100%;border-radius:12px;overflow:hidden;cursor:crosshair;background-size:100% 100%"></div><div style="margin-top:8px"><button class="alt" id="cu">Desfazer</button> <button class="alt" id="cx">Cancelar</button></div></div></div>
+<div id="ov" class="ov" hidden><div id="cd" class="fw"></div></div>
+
+<script>
+var H=23,N=24,COLS=["#e03131","#1971c2","#2f9e44","#f08c00"],NAMES=["Vermelho","Azul","Verde","Laranja"];
+var P=[[98,65],[60,124],[77,174],[119,207],[174,216],[231,213],[272,175],[295,123],[346,107],[400,105],[455,103],[498,135],[530,183],[506,230],[452,252],[400,257],[340,256],[281,262],[244,304],[242,354],[287,379],[349,390],[402,370],[452,357],[550,360]];
+var OFF=[[-1.3,-1.3],[1.3,-1.3],[-1.3,1.3],[1.3,1.3]];
+var DIF={f:{n:"Fácil",c:"#5cd65c"},m:{n:"Média",c:"#ffdd55"},d:{n:"Difícil",c:"#ea7068"}};
+var ATOM='<svg viewBox="0 0 64 64" width="38" height="38" fill="none" stroke="#111" stroke-width="3"><ellipse cx="32" cy="32" rx="28" ry="10"/><ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="28" ry="10" transform="rotate(-60 32 32)"/><circle cx="32" cy="32" r="5" fill="#111"/></svg>';
+function doodle(col,op){var s='<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220" fill="none" stroke="'+col+'" stroke-opacity="'+op+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+'<g transform="translate(20 15)"><ellipse cx="25" cy="25" rx="22" ry="8"/><ellipse cx="25" cy="25" rx="22" ry="8" transform="rotate(60 25 25)"/><ellipse cx="25" cy="25" rx="22" ry="8" transform="rotate(-60 25 25)"/><circle cx="25" cy="25" r="2.5"/></g>'+
+'<path d="M140 18h18M144 18v24l-18 32a5 5 0 0 0 4 8h40a5 5 0 0 0 4-8l-18-32V18M132 66h36"/>'+
+'<polygon points="190,120 204,128 204,144 190,152 176,144 176,128"/><circle cx="190" cy="120" r="3"/><path d="M204 128l12-6"/>'+
+'<path d="M50 120l22 38H28zM50 120v38"/><circle cx="115" cy="105" r="11"/><path d="M110 116v9h10v-9M111 130h8"/>'+
+'<path d="M15 195c14-20 28 20 42 0s28 20 42 0M15 205c14-20 28 20 42 0s28 20 42 0"/>'+
+'<rect x="160" y="170" width="10" height="36" rx="5" transform="rotate(25 165 188)"/><path d="M120 170l10 10 10-10M125 170v-14"/></svg>';
+return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
+document.documentElement.style.setProperty("--pat",doodle("#5a6a85",.2));
+var D={title:"Jornada do Físico Médico",
+sub:"Percorra o tratamento respondendo perguntas sobre radiações, aplicações médicas e o trabalho do físico médico.",
+h:"dfmmffdmfmfdffdmmfdfmdm",pen:true,
+cv:[
+{t:"Wilhelm Röntgen",s:"WR",c:"Em novembro de 1895, Röntgen descobriu os raios X em Würzburg, na Alemanha. Chamou-os de “X” porque não sabia o que eram. Recebeu o primeiro Nobel de Física, em 1901."},
+{t:"Marie Curie",s:"MC",c:"Descobriu com Pierre o polônio e o rádio, em 1898, e foi a primeira pessoa a ganhar dois prêmios Nobel, em Física (1903) e Química (1911). Na Primeira Guerra, organizou unidades móveis de raios X, as “Petites Curies”."},
+{t:"Símbolo da radiação",s:"☢️",c:"O trifólio surgiu em 1946, no laboratório de radiação da Universidade da Califórnia, em Berkeley. A primeira versão era magenta sobre fundo azul. Hoje é comum em preto sobre amarelo."},
+{t:"Henri Becquerel",s:"HB",c:"Em 1896, notou que sais de urânio escureciam chapas fotográficas mesmo no escuro, o que revelou a radioatividade. A unidade becquerel (Bq), que conta desintegrações por segundo, leva o seu nome."},
+{t:"Ernest Rutherford",s:"ER",c:"Mostrou, em 1911, que o átomo tem um núcleo pequeno e denso. Também batizou as radiações alfa, beta e gama. Ganhou o Nobel de Química em 1908."},
+{t:"Louis Harold Gray",s:"LG",c:"Físico britânico (1905–1965) que estudou os efeitos biológicos da radiação. A unidade de dose absorvida, o gray (Gy), foi adotada em 1975 em sua homenagem."},
+{t:"A primeira radiografia",s:"✋",c:"Em 22 de dezembro de 1895, Röntgen radiografou a mão da esposa, Anna Bertha, e a aliança aparece na imagem. Em poucos meses, os raios X já eram usados em hospitais para localizar fraturas."},
+{t:"Acelerador linear",s:"🏥",c:"O primeiro acelerador linear médico para radioterapia começou a funcionar no Hospital Hammersmith, em Londres, em 1953. Hoje é o principal equipamento da radioterapia externa."},
+{t:"Godfrey Hounsfield",s:"GH",c:"Engenheiro britânico, desenvolveu a tomografia computadorizada. O primeiro exame em um paciente foi em 1971. Dividiu o Nobel de Medicina de 1979 com o físico Allan Cormack, autor da base matemática."},
+{t:"Peter Mansfield",s:"PM",c:"Físico britânico que criou métodos para formar imagens de ressonância magnética muito mais rápido. Dividiu o Nobel de Medicina de 2003 com Paul Lauterbur."},
+{t:"Ernest Lawrence",s:"EL",c:"Inventou o cíclotron, um acelerador circular de partículas, nos anos 1930, em Berkeley, e ganhou o Nobel de Física em 1939. Cíclotrons passaram a produzir radioisótopos para a medicina."},
+{t:"Irène e Frédéric Joliot-Curie",s:"JC",c:"Em 1934, Irène, filha de Marie Curie, e o marido Frédéric produziram a primeira radioatividade artificial. Ganharam o Nobel de Química em 1935. Essa descoberta abriu caminho para os radiofármacos."},
+{t:"Paul Villard",s:"PV",c:"Físico francês que descobriu os raios gama em 1900, estudando a radiação do rádio. O nome “gama” foi dado depois por Rutherford."},
+{t:"Niels Bohr",s:"NB",c:"Em 1913, propôs que os elétrons ocupam níveis de energia definidos no átomo, o que explica por que os átomos emitem luz em cores específicas. Ganhou o Nobel de Física em 1922."},
+{t:"Albert Einstein",s:"AE",c:"Em 1905, explicou o efeito fotoelétrico com a ideia de que a luz vem em pacotes de energia, os fótons. Foi por isso que ganhou o Nobel de Física, em 1921. O efeito fotoelétrico ajuda a formar o contraste nas radiografias."},
+{t:"Arthur Compton",s:"AC",c:"Mostrou, em 1923, que raios X espalhados por elétrons perdem energia, o que confirmou que a radiação se comporta como partículas. Ganhou o Nobel de Física em 1927. Esse espalhamento domina na radioterapia com feixes de megavoltagem."},
+{t:"Hal Anger e a gama-câmara",s:"📷",c:"Em 1957, Hal Anger inventou a câmara de cintilação, também chamada de gama-câmara ou câmara de Anger. Ela é a base da cintilografia na medicina nuclear."},
+{t:"Tomografia PET",s:"🧠",c:"O primeiro tomógrafo PET para humanos foi construído em meados dos anos 1970, na Universidade de Washington, em St. Louis. Ele costuma usar FDG, um análogo da glicose marcado com flúor-18."},
+{t:"William Coolidge e o tubo de raios X",s:"WC",c:"Em 1913, Coolidge criou o tubo de raios X com filamento aquecido em alto vácuo, que permite controlar a quantidade e a energia dos raios X. Esse princípio é usado até hoje."},
+{t:"Rolf Sievert",s:"RS",c:"Físico sueco (1896–1966), pioneiro da física médica e da proteção radiológica. A unidade sievert (Sv), que considera o efeito biológico da radiação, leva o seu nome."},
+{t:"Paul Langevin e o ultrassom",s:"PL",c:"Durante a Primeira Guerra Mundial, Langevin usou ultrassom e cristais piezoelétricos para detectar submarinos. Décadas depois, a técnica chegou à imagem médica, sem radiação ionizante."},
+{t:"Isidor Rabi",s:"IR",c:"Em 1938, mediu a ressonância magnética nuclear em feixes de moléculas e ganhou o Nobel de Física em 1944. Esse princípio é a base da ressonância magnética usada nos hospitais."},
+{t:"O físico médico",s:"🩺",c:"O físico médico atua em radioterapia, radiodiagnóstico, medicina nuclear e proteção radiológica. Seu trabalho garante que a dose certa chegue ao lugar certo, com qualidade e segurança."}
+],
+qs:[
+{d:"f",q:"Qual radiação é usada para fazer uma radiografia?",o:["Raios X","Ultrassom","Infravermelho","Ondas de rádio AM"],c:0,e:"Os raios X atravessam o corpo e são mais absorvidos pelos ossos do que pelos tecidos moles."},
+{d:"f",q:"Qual material é muito usado como blindagem contra raios X?",o:["Isopor","Chumbo","Papel","Madeira leve"],c:1,e:"O chumbo tem alta densidade e número atômico, por isso atenua bem os raios X."},
+{d:"f",q:"A ressonância magnética usa radiação ionizante?",o:["Sim, raios X","Sim, raios gama","Não, usa campo magnético e ondas de rádio","Sim, nêutrons"],c:2,e:"A ressonância forma imagens com campos magnéticos intensos e ondas de radiofrequência."},
+{d:"f",q:"Quem descobriu os raios X, em 1895?",o:["Wilhelm Röntgen","Marie Curie","Albert Einstein","Isaac Newton"],c:0,e:"Röntgen descobriu os raios X em 1895 e fez a primeira radiografia, da mão da sua esposa."},
+{d:"f",q:"Qual destes é uma aplicação médica das radiações?",o:["Radioterapia","Tirar foto com o celular","Ligar o rádio","Acender uma lâmpada"],c:0,e:"A radioterapia usa radiação para tratar tumores."},
+{d:"f",q:"O ultrassom usa radiação ionizante?",o:["Não, usa ondas sonoras","Sim, raios X","Sim, raios gama","Sim, nêutrons"],c:0,e:"O ultrassom usa ondas sonoras de alta frequência, que não são radiação ionizante."},
+{d:"f",q:"Quem calibra aparelhos e planeja doses de radiação em um hospital?",o:["Físico médico","Nutricionista","Fonoaudiólogo","Recepcionista"],c:0,e:"O físico médico cuida da dose, da qualidade e da segurança dos equipamentos que usam radiação."},
+{d:"m",q:"Qual é a unidade de dose absorvida no Sistema Internacional?",o:["Becquerel (Bq)","Gray (Gy)","Tesla (T)","Hertz (Hz)"],c:1,e:"O gray mede energia absorvida por massa. O becquerel mede a atividade de uma fonte radioativa."},
+{d:"m",q:"Quais são os três pilares da proteção radiológica?",o:["Tempo, distância e blindagem","Peso, altura e idade","Cor, forma e tamanho","Som, luz e calor"],c:0,e:"Menos tempo de exposição, mais distância da fonte e uso de blindagem reduzem a dose recebida."},
+{d:"m",q:"Qual equipamento produz feixes de alta energia para a radioterapia externa?",o:["Acelerador linear","Micro-ondas","Estetoscópio","Termômetro"],c:0,e:"O acelerador linear (LINAC) gera feixes de fótons ou elétrons para tratar tumores."},
+{d:"m",q:"Qual exame usa radiofármacos emissores de pósitrons?",o:["Ultrassonografia","Eletrocardiograma","PET","Audiometria"],c:2,e:"A tomografia por emissão de pósitrons (PET) mostra a atividade metabólica dos tecidos."},
+{d:"m",q:"Marie Curie ganhou dois prêmios Nobel. Em quais áreas?",o:["Física e Química","Medicina e Paz","Física e Medicina","Química e Literatura"],c:0,e:"Ela recebeu o Nobel de Física em 1903 e o de Química em 1911."},
+{d:"m",q:"Qual é uma função do físico médico na radioterapia?",o:["Cuidar da recepção","Planejar e verificar a dose entregue","Preparar refeições","Dirigir a ambulância"],c:1,e:"Ele calcula, planeja e verifica a dose, além de garantir a qualidade dos equipamentos."},
+{d:"m",q:"O que é um radiofármaco, na medicina nuclear?",o:["Substância com átomos radioativos usada em diagnóstico ou tratamento","Um tipo de raio X","Um equipamento de blindagem","Um tipo de ultrassom"],c:0,e:"Radiofármacos são administrados ao paciente e permitem ver o funcionamento de órgãos ou tratar doenças."},
+{d:"d",q:"O que torna uma radiação ionizante?",o:["Ter cor visível","Fazer barulho","Ter energia para arrancar elétrons dos átomos","Ser sempre radioativa"],c:2,e:"Ao ionizar átomos, a radiação pode alterar moléculas como o DNA, o que a torna útil no tratamento e exige cuidado."},
+{d:"d",q:"O que significa o princípio ALARA?",o:["Manter a dose tão baixa quanto razoavelmente exequível","Aumentar a dose para melhorar o contraste","Usar sempre a maior energia","Dispensar a blindagem"],c:0,e:"ALARA vem de As Low As Reasonably Achievable."},
+{d:"d",q:"1 gray (Gy) equivale a quanto?",o:["1 joule por quilograma","1 joule por segundo","1 desintegração por segundo","1 volt por metro"],c:0,e:"Gy = J/kg. Uma desintegração por segundo é 1 becquerel."},
+{d:"d",q:"Por que a radioterapia usa feixes de vários ângulos?",o:["Concentrar a dose no tumor e poupar tecidos saudáveis","Para o paciente se movimentar","Reduzir o ruído da imagem","Aquecer o tecido"],c:0,e:"Os feixes se cruzam no tumor, somando a dose ali, enquanto nos tecidos vizinhos ela fica menor."},
+{d:"d",q:"Qual a diferença entre radiodiagnóstico e radioterapia?",o:["Diagnóstico gera imagens com doses baixas; terapia usa doses altas para tratar","São a mesma coisa","A radioterapia usa ultrassom","O diagnóstico usa doses maiores que a terapia"],c:0,e:"No diagnóstico se busca a imagem com a menor dose possível. Na terapia, a dose é alta e dirigida ao tumor."}
+]};
+var EXTRA=[
+{d:"f",q:"Qual parte do corpo aparece mais clara (branca) em uma radiografia?",o:["Ossos","Músculos","Pele","Cabelo"],c:0,e:"Os ossos absorvem mais raios X do que os tecidos moles, por isso aparecem mais brancos na imagem."},
+{d:"f",q:"Quem costuma operar o aparelho de raios X e realizar os exames de imagem?",o:["Técnico em radiologia","Padeiro","Piloto","Jardineiro"],c:0,e:"Técnicos e tecnólogos em radiologia realizam os exames, e o físico médico cuida da qualidade e da segurança dos equipamentos."},
+{d:"f",q:"Para que serve o avental de chumbo usado em exames de raios X?",o:["Proteger o corpo da radiação espalhada","Deixar a imagem colorida","Esquentar o paciente","Aumentar a dose"],c:0,e:"O chumbo atenua a radiação e protege órgãos sensíveis que não precisam ser examinados."},
+{d:"f",q:"O que é radioterapia?",o:["Tratamento que usa radiação para destruir células de tumores","Exame feito com ondas sonoras","Cirurgia a laser nos olhos","Tratamento apenas com remédios"],c:0,e:"A radioterapia entrega doses de radiação ao tumor para danificar as células tumorais."},
+{d:"f",q:"Qual destes exames não usa radiação ionizante?",o:["Ultrassonografia","Radiografia","Tomografia computadorizada","Mamografia"],c:0,e:"A ultrassonografia usa ondas sonoras. Radiografia, tomografia e mamografia usam raios X."},
+{d:"m",q:"O que mede a unidade becquerel (Bq)?",o:["A atividade de uma fonte radioativa (desintegrações por segundo)","A dose absorvida","A energia de um raio X","A intensidade de um campo magnético"],c:0,e:"1 Bq é uma desintegração por segundo."},
+{d:"m",q:"A luz visível e as ondas de rádio são exemplos de qual tipo de radiação?",o:["Não ionizante","Ionizante","Radiação gama","Radiação alfa"],c:0,e:"Elas têm energia baixa demais para ionizar átomos."},
+{d:"m",q:"Como as imagens da tomografia computadorizada são formadas?",o:["Com muitas projeções de raios X em ângulos diferentes, reconstruídas por computador","Com ondas sonoras refletidas","Com campos magnéticos","Com câmeras infravermelhas"],c:0,e:"O tubo gira ao redor do paciente e o computador reconstrói cortes do corpo."},
+{d:"m",q:"Qual é a função de um dosímetro individual?",o:["Registrar a dose de radiação recebida por quem trabalha com radiação","Medir a pressão arterial","Calibrar o acelerador linear","Produzir raios X"],c:0,e:"O monitoramento individual acompanha a dose de cada profissional exposto."},
+{d:"m",q:"Na medicina nuclear, qual equipamento detecta a radiação emitida pelo paciente para formar a imagem?",o:["Gama-câmara","Estetoscópio","Otoscópio","Tensiômetro"],c:0,e:"A gama-câmara detecta os fótons gama do radiofármaco e mostra como ele se distribui no corpo."},
+{d:"d",q:"O que é a camada semirredutora (CSR) de um material?",o:["A espessura que reduz a intensidade do feixe à metade","A metade da dose de um paciente","A metade da vida de um radioisótopo","Uma camada de pele que absorve raios X"],c:0,e:"A CSR ajuda a caracterizar a qualidade do feixe e a calcular blindagens."},
+{d:"d",q:"O que é a meia-vida física de um radioisótopo?",o:["O tempo para a atividade cair à metade","O tempo para perder toda a atividade","A duração de um exame","A metade da energia emitida"],c:0,e:"Depois de uma meia-vida, resta metade da atividade inicial. Depois de duas, resta um quarto."},
+{d:"d",q:"Por que o flúor-18 é muito usado em exames PET?",o:["Emite pósitrons e tem meia-vida de cerca de 110 minutos","Não é radioativo","Emite apenas raios X","Tem meia-vida de vários anos"],c:0,e:"A meia-vida curta permite produzir, transportar e usar o radiofármaco no mesmo dia, com baixa dose residual."},
+{d:"d",q:"Na radioterapia, o que é o fracionamento da dose?",o:["Dividir a dose total em várias sessões","Dar toda a dose de uma vez","Dividir o feixe em partes iguais","Reduzir a dose pela metade"],c:0,e:"Dividir em sessões ajuda a poupar tecidos saudáveis, que se recuperam melhor entre as aplicações."},
+{d:"d",q:"O que representa a dose efetiva, medida em sievert (Sv)?",o:["A dose ponderada pelo tipo de radiação e pela sensibilidade dos órgãos expostos","A mesma coisa que a atividade","A energia absorvida por massa, sem ponderação","O tempo de exposição"],c:0,e:"Ela estima o risco biológico, considerando o tipo de radiação e quais órgãos foram expostos."}
+];
+D.qs=D.qs.concat(EXTRA);D.qv=2;
+function clone(o){return JSON.parse(JSON.stringify(o))}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function pad(n){return n<10?"0"+n:""+n}
+var $=function(i){return document.getElementById(i)};
+function valid(c){return c&&typeof c.h==="string"&&c.h.length===H&&c.cv&&c.cv.length===H&&c.qs}
+var cfg;
+try{var sv=localStorage.getItem("fm_cfg3");if(sv){var cc=JSON.parse(sv);if(valid(cc))cfg=cc}}catch(e){}
+if(!cfg)cfg=clone(D);
+if(cfg.qv!==2){var have={};cfg.qs.forEach(function(q){have[q.q]=1});EXTRA.forEach(function(q){if(!have[q.q])cfg.qs.push(clone(q))});cfg.qv=2;save()}
+function save(){try{localStorage.setItem("fm_cfg3",JSON.stringify(cfg))}catch(e){}}
+var np=2,dm="v",pos,turn,over,busy,pools,toks,tmp=[];
+function look(){
+var l=$("logo");if(cfg.logo){l.src=cfg.logo;l.style.display="block"}else{l.removeAttribute("src");l.style.display="none"}
+var b=$("board").style;
+if(cfg.bg){b.backgroundImage="url('"+cfg.bg+"')";b.backgroundSize="100% 100%";b.backgroundPosition="center";b.aspectRatio=""+(cfg.bgr||"1.4219");if(!cfg.bgr){var bi=new Image();bi.onload=function(){cfg.bgr=bi.width/bi.height;save();look()};bi.src=cfg.bg}}
+else{b.backgroundImage=doodle("#1d3b5c",.3)+",linear-gradient(90deg,#3f9bd0,#7fc6d8 55%,#bdeedd)";b.backgroundSize="220px 220px,100% 100%";b.backgroundPosition="0 0,0 0";b.aspectRatio="610/429"}
+$("ttl").textContent=cfg.title;$("sub").textContent=cfg.sub;document.title=cfg.title;$("legend").style.display=cfg.bg?"none":"";
+var rs=document.documentElement.style;
+if(cfg.cbg){rs.setProperty("--pat","linear-gradient(rgba(238,241,246,.8),rgba(238,241,246,.8)),url('"+cfg.cbg+"')");rs.setProperty("--psz","auto,cover")}
+else{rs.setProperty("--pat",doodle("#5a6a85",.2));rs.setProperty("--psz","180px")}}
+function build(){
+var b=$("board");b.querySelectorAll(".house,.nb2").forEach(function(x){x.remove()});
+for(var i=0;i<=N;i++){
+if(cfg.bg&&!(i&&i<N&&cfg.cv[i-1]&&cfg.cv[i-1].img))continue;var d=document.createElement("div");d.className="house"+(i&&i<N?"":" start");
+var pp=pt(i);d.style.left=(pp[0]/6.1)+"%";d.style.top=(pp[1]/4.29)+"%";
+if(i&&i<N){var hc=DIF[cfg.h[i-1]].c,hv=cfg.cv[i-1];d.style.backgroundColor=hc;if(hv&&hv.img){d.className+=" im";d.style.backgroundImage="url('"+hv.img+"')";d.style.borderColor=hc;var nb=document.createElement("span");nb.className="nb2";nb.textContent=pad(i);nb.style.left=(pp[0]/6.1)+"%";nb.style.top="calc("+(pp[1]/4.29)+"% + 3.7cqw + 2px)";b.appendChild(nb)}else d.textContent=pad(i)}else d.textContent=i?"FIM":"INÍCIO";
+b.appendChild(d)}
+look()}
+function pt(i){return cfg.pts&&cfg.pts.length===N+1?cfg.pts[i]:P[i]}
+function place(k){var t=toks[k],q=pt(pos[k]);t.style.left="calc("+(q[0]/6.1)+"% + "+OFF[k][0]+"cqw)";t.style.top="calc("+(q[1]/4.29)+"% + "+OFF[k][1]+"cqw)"}
+function say(h){$("msg").innerHTML=h}
+function who(k){return '<span class="who" style="color:'+COLS[k]+'">'+NAMES[k]+'</span>'}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function chips(id,items,cur,fn){
+var c=$(id);c.innerHTML="";
+items.forEach(function(it){var b=document.createElement("button");b.className="alt sm"+(it[0]===cur?" on":"");b.textContent=it[1];b.onclick=function(){fn(it[0])};c.appendChild(b)})}
+function start(n){
+if(n)np=n;
+pos=[];toks=[];pools={};turn=0;over=false;busy=false;
+document.querySelectorAll(".tok").forEach(function(x){x.remove()});
+for(var k=0;k<np;k++){pos.push(0);var t=document.createElement("div");t.className="tok";t.style.background=COLS[k];$("board").appendChild(t);toks.push(t);place(k)}
+chips("pc",[[2,"2"],[3,"3"],[4,"4"]],np,start);
+chips("dm",[["v","Virtual"],["f","Físico"]],dm,function(m){dm=m;start()});
+ctl();build();say("Vez de "+who(0)+".")}
+function ctl(){
+var c=$("ctl");
+if(dm==="v"){c.innerHTML='<div id="die">🎲</div><button id="roll">Jogar dado</button>';
+$("roll").onclick=function(){if(over||busy)return;var v=Math.floor(Math.random()*6)+1;$("die").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][v-1];run(v)}}
+else{c.innerHTML='<input id="steps" type="number" min="1" max="'+N+'" placeholder="casas"> <button id="go">Andar</button><div><small>Jogue o dado físico e digite quantas casas o jogador anda.</small></div>';
+var go=function(){if(over||busy)return;var v=parseInt($("steps").value,10);
+if(!(v>=1&&v<=N)){say("Digite um número de 1 a "+N+".");return}
+$("steps").value="";run(v)};
+$("go").onclick=go;$("steps").onkeydown=function(e){if(e.key==="Enter")go()}}}
+function nextQ(d){
+var l=[];cfg.qs.forEach(function(q,i){if(q.d===d&&!q.h)l.push(i)});
+if(!l.length)cfg.qs.forEach(function(q,i){if(!q.h)l.push(i)});
+if(!l.length)return null;
+var p=pools[d];if(!p||!p.length)p=pools[d]=l.slice().sort(function(){return Math.random()-.5});
+return cfg.qs[p.pop()]}
+function cov(cv){return cv.img?'<img class="cvi" alt="" src="'+cv.img+'">':'<div class="cvs">'+esc(cv.s)+"</div>"}
+function card(k,h){
+return new Promise(function(res){
+var d=cfg.h[h-1],q=nextQ(d),cv=cfg.cv[h-1],cd=$("cd"),ok=false,flipped=false;
+cd.style.setProperty("--dc",DIF[d].c);
+var head=function(l){return '<div class="ch"><span class="pill">'+l+"</span>"+ATOM+"</div>"};
+var f='<div class="fi" id="fi"><div class="face ft">'+head("Casa "+pad(h)+" · "+DIF[d].n);
+f+="<h2>"+esc(q?q.q:"Esta casa ainda não tem pergunta.")+"</h2>";
+if(q)q.o.map(function(o,i){return i}).filter(function(i){return q.o[i]}).sort(function(){return Math.random()-.5}).forEach(function(i){f+='<button class="opt" data-i="'+i+'">'+esc(q.o[i])+"</button>"});
+else f+='<button id="vr">Virar carta</button>';
+f+='</div><div class="face bk" id="bk"></div></div>';
+cd.innerHTML=f;
+function reveal(){
+if(flipped)return;flipped=true;
+var b=(q?"<p><b>"+(ok?"✅ Resposta correta!":"❌ Resposta incorreta.")+"</b> "+esc(q.e||"")+"</p>":"");
+$("bk").innerHTML=head("Você sabia?")+'<div class="bkh">'+cov(cv)+"<b>"+esc(cv.t)+"</b></div><p>"+esc(cv.c)+"</p>"+b+'<button id="nx">Continuar</button>';
+$("nx").onclick=function(){$("ov").hidden=true;res(q?ok:true)};
+$("fi").classList.add("flip");$("ov").scrollTop=0}
+cd.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){
+ok=+b.dataset.i===q.c;
+cd.querySelectorAll(".opt").forEach(function(x){x.disabled=true;if(+x.dataset.i===q.c)x.classList.add("ok")});
+if(!ok)b.classList.add("no");
+setTimeout(reveal,1500)}});
+if($("vr"))$("vr").onclick=reveal;
+$("ov").hidden=false;$("ov").scrollTop=0})}
+async function run(v){
+if(over||busy)return;busy=true;
+var k=turn,from=pos[k],to=Math.min(N,from+v);
+for(var i=from+1;i<=to;i++){pos[k]=i;place(k);await wait(200)}
+if(to>=N){over=true;say(who(k)+" chegou ao FIM e venceu! 🏆");busy=false;return}
+var txt=who(k)+" andou "+v+" e parou na casa "+pad(to)+".";
+var ok=await card(k,to);
+if(ok)txt+=" Acertou!";
+else if(cfg.pen){pos[k]=from;place(k);txt+=" Errou e voltou para "+(from?"a casa "+pad(from):"o início")+"."}
+else txt+=" Errou e fica onde está.";
+turn=(turn+1)%np;
+say(txt+" Vez de "+who(turn)+".");busy=false}
+$("reset").onclick=function(){start()};
+
+/* ---------- Editor ---------- */
+function rowQ(q){
+var d=document.createElement("div");d.className="row";
+var o=q.o||["","","",""],h='<select class="d">';
+for(var t in DIF)h+='<option value="'+t+'"'+(q.d===t?" selected":"")+">"+DIF[t].n+"</option>";
+h+='</select><input class="m2 q" value="'+esc(q.q)+'" placeholder="Pergunta">';
+for(var i=0;i<4;i++)h+='<input class="m2 o" value="'+esc(o[i])+'" placeholder="Opção '+(i+1)+'">';
+h+='<select class="c">';for(var j=0;j<4;j++)h+='<option value="'+j+'"'+(q.c===j?" selected":"")+">Correta: "+(j+1)+"</option>";
+h+='</select><input class="m2 e" value="'+esc(q.e)+'" placeholder="Explicação"><label style="flex:1 1 100%"><input type="checkbox" class="hd"'+(q.h?" checked":"")+'> Ocultar no jogo</label><button class="alt" title="Remover">✕</button>';
+d.innerHTML=h;d.style.opacity=q.h?".55":"1";
+d.querySelector(".hd").onchange=function(){d.style.opacity=this.checked?".55":"1";qcount()};
+d.querySelector(".d").onchange=function(){qgrp(this.value).appendChild(d);qcount()};
+d.querySelector("button").onclick=function(){d.remove();qcount()};return d}
+function img(f,max,type,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL(type,0.82))};im.src=r.result};r.readAsDataURL(f)}
+function rowH(i){
+var cv=cfg.cv[i],d=document.createElement("details");tmp[i]=cv.img||"";
+var o="";for(var t in DIF)o+='<option value="'+t+'"'+(cfg.h[i]===t?" selected":"")+">"+DIF[t].n+"</option>";
+d.innerHTML="<summary>"+pad(i+1)+" · <span>"+esc(cv.t)+'</span></summary><div class="row" style="margin-top:8px"><select class="dh">'+o+'</select><input class="m2 t" value="'+esc(cv.t)+'" placeholder="Nome na capa"><input class="sy s" value="'+esc(cv.s)+'" placeholder="Símbolo" title="Símbolo ou iniciais, usado quando não há foto"><span style="flex:1 1 100%"><small>Foto da capa:</small> <input type="file" accept="image/*" class="ph"> <button class="alt xp">Remover foto</button> <img class="th" alt=""></span><textarea class="cu" placeholder="Curiosidade do verso da carta">'+esc(cv.c)+'</textarea><button class="alt pv">Ver carta</button></div>';
+var th=d.querySelector(".th");if(tmp[i]){th.src=tmp[i];th.style.display="inline-block"}
+d.querySelector(".ph").onchange=function(){var f=this.files[0];if(f)img(f,420,"image/jpeg",function(x){tmp[i]=x;th.src=x;th.style.display="inline-block"})};
+d.querySelector(".xp").onclick=function(){tmp[i]="";th.style.display="none"};
+d.querySelector(".t").oninput=function(){d.querySelector("summary span").textContent=this.value};
+d.querySelector(".pv").onclick=function(){preview(i)};
+return d}
+function preview(i){
+var c=collect(),d=c.h[i],cv=c.cv[i],cd=$("cd"),pool=c.qs.filter(function(x){return x.d===d&&!x.h}),q=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+cd.style.setProperty("--dc",DIF[d].c);
+var hd=function(l){return '<div class="ch"><span class="pill">'+l+"</span>"+ATOM+"</div>"};
+var f='<div class="fi" id="fi"><div class="face ft">'+hd("Casa "+pad(i+1)+" · "+DIF[d].n)+"<h2>"+esc(q?q.q:"Sem pergunta neste nível.")+"</h2>";
+if(q)q.o.forEach(function(o,k){if(o)f+='<button class="opt'+(k===q.c?" ok":"")+'" disabled>'+esc(o)+"</button>"});
+f+='</div><div class="face bk">'+hd("Você sabia?")+'<div class="bkh">'+cov(cv)+"<b>"+esc(cv.t)+"</b></div><p>"+esc(cv.c)+"</p>"+(q?"<p><b>✅ Resposta correta!</b> "+esc(q.e||"")+"</p>":"")+"</div></div>";
+f+='<div class="c" style="margin-top:12px"><button class="alt" id="p1">◀</button> <button class="alt" id="p2">Virar carta</button> <button class="alt" id="p3">Outra pergunta</button> <button class="alt" id="p4">▶</button> <button id="p5">Fechar</button></div>';
+cd.innerHTML=f;
+$("p1").onclick=function(){preview((i+H-1)%H)};
+$("p4").onclick=function(){preview((i+1)%H)};
+$("p2").onclick=function(){$("fi").classList.toggle("flip")};
+$("p3").onclick=function(){preview(i)};
+$("p5").onclick=function(){$("ov").hidden=true};
+$("ov").hidden=false;$("ov").scrollTop=0}
+function fill(){
+$("et").value=cfg.title;$("es").value=cfg.sub;$("ep").value=cfg.pen?"1":"0";
+var eh=$("eh");eh.innerHTML="";tmp=[];
+for(var i=0;i<H;i++)eh.appendChild(rowH(i));
+["f","m","d"].forEach(function(k){$("g"+k).innerHTML=""});cfg.qs.forEach(function(q){qgrp(q.d).appendChild(rowQ(q))});qcount()}
+function collect(){
+var c={title:$("et").value||"Meu jogo",sub:$("es").value,pen:$("ep").value==="1",h:"",cv:[],qs:[]};
+if(cfg.logo)c.logo=cfg.logo;if(cfg.bg)c.bg=cfg.bg;if(cfg.cbg)c.cbg=cfg.cbg;if(cfg.bgr)c.bgr=cfg.bgr;if(cfg.pts)c.pts=cfg.pts;c.qv=cfg.qv;
+$("eh").querySelectorAll("details").forEach(function(d,i){
+c.h+=d.querySelector(".dh").value;
+var v={t:d.querySelector(".t").value,s:d.querySelector(".sy").value,c:d.querySelector(".cu").value};
+if(tmp[i])v.img=tmp[i];c.cv.push(v)});
+$("eqs").querySelectorAll(".row").forEach(function(r){
+var q=r.querySelector(".q").value.trim();if(!q)return;
+c.qs.push({d:r.querySelector(".d").value,q:q,o:[].map.call(r.querySelectorAll(".o"),function(x){return x.value}),c:+r.querySelector(".c").value,e:r.querySelector(".e").value,h:r.querySelector(".hd").checked||undefined})});
+return c}
+function show(ed){$("game").style.display=ed?"none":"block";$("ed").style.display=ed?"block":"none";
+$("tp").classList.toggle("on",!ed);$("te").classList.toggle("on",ed);if(ed)fill()}
+$("te").onclick=function(){show(true)};
+$("tp").onclick=$("ok").onclick=function(){if($("ed").style.display==="block"){cfg=collect();save();start()}show(false)};
+function qgrp(k){return $("g"+(DIF[k]?k:"f"))}
+function qcount(){var ic={f:"🟢",m:"🟡",d:"🔴"};for(var k in DIF){var rs=qgrp(k).querySelectorAll(".row"),hid=0;rs.forEach(function(r){if(r.querySelector(".hd").checked)hid++});$("s"+k).textContent=ic[k]+" "+DIF[k].n+": "+rs.length+" pergunta"+(rs.length===1?"":"s")+(hid?" ("+hid+" oculta"+(hid===1?"":"s")+")":"")}}
+document.querySelectorAll(".qa").forEach(function(b){b.onclick=function(){var k=b.dataset.d,r=rowQ({d:k,q:"",o:["","","",""],c:0,e:""});qgrp(k).appendChild(r);qcount();r.querySelector(".q").focus()}});
+$("bx").onclick=function(){$("js").value=JSON.stringify(collect(),null,1)};
+$("bi").onclick=function(){try{var c=JSON.parse($("js").value);if(valid(c)){cfg=c;fill();look()}else alert("Texto inválido.")}catch(e){alert("Texto inválido.")}};
+$("bd").onclick=function(){cfg=clone(D);fill();look()};
+$("fl").onchange=function(){var f=this.files[0];if(f)img(f,500,"image/png",function(d){cfg.logo=d;save();look()})};
+$("fb").onchange=function(){var f=this.files[0];if(f)img(f,1000,"image/jpeg",function(d){cfg.bg=d;delete cfg.bgr;save();look()})};
+$("xl").onclick=function(){delete cfg.logo;save();look()};
+$("xb").onclick=function(){delete cfg.bg;delete cfg.bgr;save();look()};
+$("fc").onchange=function(){var f=this.files[0];if(f)img(f,900,"image/jpeg",function(d){cfg.cbg=d;save();look()})};
+$("xc").onclick=function(){delete cfg.cbg;save();look()};
+var cpts=[];
+function calMsg(){var n=cpts.length;$("cmsg").textContent=n>N?"Pronto!":"Clique no centro de: "+(n===0?"INÍCIO":n===N?"FIM":"casa "+pad(n))+" ("+(n+1)+" de "+(N+1)+")"}
+function calDots(){var cb=$("cb");cb.querySelectorAll(".cdot").forEach(function(x){x.remove()});cpts.forEach(function(p){var d=document.createElement("div");d.className="cdot";d.style.cssText="position:absolute;width:14px;height:14px;border-radius:50%;background:#e03131;border:2px solid #fff;transform:translate(-50%,-50%);pointer-events:none;left:"+(p[0]/6.1)+"%;top:"+(p[1]/4.29)+"%";cb.appendChild(d)})}
+$("ccal").onclick=function(){if(!cfg.bg){alert("Envie primeiro a imagem de fundo do tabuleiro.");return}cpts=[];var cb=$("cb");cb.style.backgroundImage="url('"+cfg.bg+"')";cb.style.aspectRatio=""+(cfg.bgr||1.4219);$("cal").hidden=false;calDots();calMsg()};
+$("cb").onclick=function(e){if(cpts.length>N)return;var r=this.getBoundingClientRect();cpts.push([(e.clientX-r.left)/r.width*610,(e.clientY-r.top)/r.height*429]);calDots();calMsg();if(cpts.length>N){cfg.pts=cpts.slice();save();setTimeout(function(){$("cal").hidden=true},500)}};
+$("cu").onclick=function(){cpts.pop();calDots();calMsg()};
+$("cx").onclick=function(){$("cal").hidden=true};
+$("cpd").onclick=function(){delete cfg.pts;save()};
+start(2);
+</script>
+</body>
+</html>
