@@ -203,10 +203,10 @@ function pad(n){return n<10?"0"+n:""+n}
 var $=function(i){return document.getElementById(i)};
 function valid(c){return c&&typeof c.h==="string"&&c.h.length===H&&c.cv&&c.cv.length===H&&c.qs}
 var cfg;
-try{var sv=localStorage.getItem("fm_cfg3");if(sv){var cc=JSON.parse(sv);if(valid(cc))cfg=cc}}catch(e){}
+try{var sv=localStorage.getItem("fm_cfg4");if(sv){var cc=JSON.parse(sv);if(valid(cc))cfg=cc}}catch(e){}
 if(!cfg)cfg=clone(D);
 if(cfg.qv!==2){var have={};cfg.qs.forEach(function(q){have[q.q]=1});EXTRA.forEach(function(q){if(!have[q.q])cfg.qs.push(clone(q))});cfg.qv=2;save()}
-function save(){try{localStorage.setItem("fm_cfg3",JSON.stringify(cfg))}catch(e){}}
+function save(){try{localStorage.setItem("fm_cfg4",JSON.stringify(cfg))}catch(e){}}
 var np=2,dm="v",pos,turn,over,busy,pools,toks,tmp=[];
 function look(){
 var l=$("logo");if(cfg.logo){l.src=cfg.logo;l.style.display="block"}else{l.removeAttribute("src");l.style.display="none"}
